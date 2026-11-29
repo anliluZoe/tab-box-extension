@@ -680,5 +680,16 @@
   },
   "quickSearchOpenUrlHint": {
     "message": "按 Enter 在新标签页中打开此网址"
+  },
+  "quickSearchWebSearchHint": {
+    "message": "按 Enter 在新标签页中搜索“$QUERY$”",
+    "placeholders": {
+      "query": {
+        "content": "$1"
+      }
+    }
+  },
+  "quickSearchHintSearch": {
+    "message": "搜索"
   }
 }

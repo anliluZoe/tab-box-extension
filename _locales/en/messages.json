@@ -680,5 +680,16 @@
   },
   "quickSearchOpenUrlHint": {
     "message": "Press Enter to open this URL in a new tab"
+  },
+  "quickSearchWebSearchHint": {
+    "message": "Press Enter to search the web for “$QUERY$”",
+    "placeholders": {
+      "query": {
+        "content": "$1"
+      }
+    }
+  },
+  "quickSearchHintSearch": {
+    "message": "Search"
   }
 }

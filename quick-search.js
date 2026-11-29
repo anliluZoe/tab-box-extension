@@ -435,9 +435,10 @@
     body.append(list, loadingState, emptyState, errorState);
 
     const foot = el('div', 'qs-foot');
+    const enterHint = keyHint(['Enter'], t('quickSearchHintOpen'));
     foot.append(
       keyHint(['↑', '↓'], t('quickSearchHintSelect')),
-      keyHint(['Enter'], t('quickSearchHintOpen')),
+      enterHint,
       keyHint(['Tab'], t('quickSearchHintSwitch')),
       keyHint(['Esc'], t('quickSearchHintClose'), true)
     );
@@ -467,6 +468,7 @@
       emptyText,
       emptyHint,
       errorState,
+      enterHint,
       previousFocus,
       cleanup,
       rowEls: [],
@@ -654,6 +656,17 @@
     }
   }
 
+  function setEnterHint(searching) {
+    if (!ui?.enterHint) return;
+    const label = ui.enterHint.lastElementChild;
+    if (label) label.textContent = t(searching ? 'quickSearchHintSearch' : 'quickSearchHintOpen');
+  }
+
+  function previewText(text, max = 60) {
+    const raw = (text || '').trim();
+    return raw.length > max ? `${raw.slice(0, max)}…` : raw;
+  }
+
   function render({ resetSelection = false } = {}) {
     if (!ui) return;
     const name = source.current;
@@ -682,6 +695,7 @@
 
     if (bucket.status !== 'ready') {
       selectedIndex = 0;
+      setEnterHint(false);
       if (bucket.status === 'error') {
         ui.errorState.hidden = false;
         ui.summaryLabel.textContent = t('quickSearchLoadFailed');
@@ -728,19 +742,23 @@
     if (!matches.length) {
       selectedIndex = 0;
       const inputUrl = tokens.length ? normalizeInputUrl(keyword) : '';
+      // A plain keyword that matches nothing can be searched on the web.
+      const webSearch = Boolean(tokens.length && !inputUrl);
+      setEnterHint(webSearch);
       ui.emptyText.textContent = tokens.length
         ? t(isTabs ? 'quickSearchNoMatchTabs' : 'quickSearchNoMatchBookmarks')
         : t(isTabs ? 'quickSearchNoTabs' : 'quickSearchNoBookmarks');
-      ui.emptyHint.textContent = inputUrl
-        ? t('quickSearchOpenUrlHint')
-        : tokens.length
-          ? t('quickSearchEmptyHint')
-          : '';
+      let hint = '';
+      if (webSearch) hint = t('quickSearchWebSearchHint', previewText(keyword));
+      else if (inputUrl) hint = t('quickSearchOpenUrlHint');
+      else if (tokens.length) hint = t('quickSearchEmptyHint');
+      ui.emptyHint.textContent = hint;
       ui.emptyHint.hidden = !tokens.length;
       ui.emptyState.hidden = false;
       return;
     }
 
+    setEnterHint(false);
     const frag = document.createDocumentFragment();
     for (let index = 0; index < rows.length; index += 1) {
       frag.appendChild(renderRow(rows[index], index, tokens));
@@ -895,7 +913,7 @@
         break;
       case 'Enter':
         event.preventDefault();
-        openEntry(rows[selectedIndex] || unmatchedUrlEntry());
+        openEntry(rows[selectedIndex] || unmatchedEntry());
         break;
       default:
         break;
@@ -908,10 +926,13 @@
     paintSelection(true);
   }
 
-  function unmatchedUrlEntry() {
+  function unmatchedEntry() {
     if (rows.length || data[source.current].status !== 'ready') return null;
-    const url = normalizeInputUrl(keyword);
-    return url ? { kind: 'url', url } : null;
+    const input = keyword.trim();
+    if (!input) return null;
+    const url = normalizeInputUrl(input);
+    // Enter falls back to the browser's web search when nothing matched.
+    return url ? { kind: 'url', url } : { kind: 'search', text: input };
   }
 
   async function openEntry(entry) {
@@ -920,6 +941,14 @@
     let target;
     if (entry.kind === 'tab') {
       target = { kind: 'tab', tabId: entry.id, windowId: entry.windowId };
+    } else if (entry.kind === 'search') {
+      target = {
+        kind: 'search',
+        text: entry.text,
+        // In standalone mode the palette lives in its own popup window; search
+        // from the window the user came from.
+        windowId: HOME_WINDOW_ID || undefined,
+      };
     } else if (entry.kind === 'bookmark' || entry.kind === 'url') {
       target = {
         kind: entry.kind,
@@ -941,7 +970,10 @@
         closeOverlay();
         return;
       }
-      console.warn('[Tab Box] quick search could not open entry:', response?.error || entry.url);
+      console.warn(
+        '[Tab Box] quick search could not open entry:',
+        response?.error || entry.url || entry.text
+      );
       showActionError();
     } finally {
       actionPending = false;

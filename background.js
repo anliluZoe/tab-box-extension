@@ -270,12 +270,52 @@ function normalizeQuickSearchInputUrl(value) {
   }
 }
 
+// Use the browser's own web search (the address-bar search engine) in a new
+// tab. windowId lets the standalone palette open the results in the window the
+// user came from instead of inside its small popup window.
+async function quickSearchWebSearch(text, windowId) {
+  const query = typeof text === 'string' ? text.trim() : '';
+  if (!query) throw new Error('Empty quick search query');
+
+  if (chrome.search?.query) {
+    // chrome.search picks the window from the focused window, and its tabId
+    // option cannot be combined with disposition. Focus the origin window
+    // first so NEW_TAB lands there while the palette owns a focused popup.
+    if (Number.isInteger(windowId) && windowId > 0) {
+      try {
+        await chrome.windows.update(windowId, { focused: true });
+      } catch {
+        // The original window is gone; search in the current window.
+      }
+    }
+    await chrome.search.query({ text: query, disposition: 'NEW_TAB' });
+    return;
+  }
+
+  // Older Chromium builds have no chrome.search; still honor Enter.
+  const url = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+  const createProperties = { url, active: true };
+  if (Number.isInteger(windowId) && windowId > 0) {
+    try {
+      await chrome.tabs.create({ ...createProperties, windowId });
+      return;
+    } catch {
+      // The original window is gone; fall back to the current one.
+    }
+  }
+  await chrome.tabs.create(createProperties);
+}
+
 async function openQuickSearchTarget(target) {
   if (target?.kind === 'tab' && Number.isInteger(target.tabId)) {
     await chrome.tabs.update(target.tabId, { active: true });
     if (Number.isInteger(target.windowId)) {
       await chrome.windows.update(target.windowId, { focused: true });
     }
+    return;
+  }
+  if (target?.kind === 'search') {
+    await quickSearchWebSearch(target.text, target.windowId);
     return;
   }
   if (target?.kind === 'bookmark' || target?.kind === 'url') {
