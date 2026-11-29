@@ -12,7 +12,8 @@
     "bookmarks",
     "favicon",
     "activeTab",
-    "scripting"
+    "scripting",
+    "search"
   ],
   "background": {
     "service_worker": "background.js"

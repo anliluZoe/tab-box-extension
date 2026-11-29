@@ -125,7 +125,7 @@
 <hr class="divider">
 
 <h1 lang="zh-CN">隐私政策 — 标签盒</h1>
-<p class="meta" lang="zh-CN">适用于 Microsoft Edge 与 Google Chrome 的浏览器扩展 &middot; 最后更新：2026 年 11 月 4 日</p>
+<p class="meta" lang="zh-CN">适用于 Microsoft Edge 与 Google Chrome 的浏览器扩展 &middot; 最后更新：2026 年 11 月 29 日</p>
 
 <div lang="zh-CN">
 <h2>一、概述</h2>
@@ -158,9 +158,14 @@
 
 <h2>四、网络请求</h2>
 <p>
-  扩展<strong>不发起任何网络请求</strong>：既不访问开发者服务器，也不访问任何第三方服务，
+  扩展<strong>不主动发起任何网络请求</strong>：既不访问开发者服务器，也不访问任何第三方服务，
   自身也不检查更新。版本更新由浏览器扩展商店（Microsoft Edge 加载项或 Chrome 应用商店）负责，
   与本扩展无关。
+</p>
+<p>
+  唯一的例外是快速搜索：当没有匹配结果、你按回车搜索网页时，扩展把关键词交给浏览器自带的搜索接口，
+  由浏览器用你设置的默认搜索引擎打开结果页。这属于你主动发起的页面访问，扩展不读取搜索结果，
+  也不会把关键词发送给开发者或任何第三方服务器。
 </p>
 
 <h2>五、共享与披露</h2>
@@ -175,6 +180,7 @@
   <li><strong>tabGroups</strong>：创建、命名、上色和更新标签组，把同域名标签页并入同一组。</li>
   <li><strong>storage</strong>：在本机保存两个设置项和 7 天活跃记录（扩展后台会被浏览器重启，必须持久化）。</li>
   <li><strong>contextMenus</strong>：添加「标签盒」右键子菜单，作为弹窗中已有功能的快捷入口。</li>
+  <li><strong>search</strong>：把快速搜索中没有匹配结果的关键词交给浏览器自带的搜索接口，由浏览器用默认搜索引擎在新标签页中打开结果页。</li>
 </ul>
 
 <h2>七、儿童</h2>
