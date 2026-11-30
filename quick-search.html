@@ -1,8 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html translate="no">
 <head>
   <meta charset="UTF-8" />
-  <title>Tab Box Quick Search</title>
+  <!--
+    This page is an extension surface, not web content: its UI language
+    follows the browser UI (chrome.i18n) and the palette lives in a closed
+    shadow root. Opt out of page translation so Edge/Chrome do not offer to
+    translate the palette as an "English" page and cover the search box.
+  -->
+  <meta name="google" content="notranslate" />
+  <title>Tab Box</title>
   <style>
     html,
     body {

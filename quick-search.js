@@ -30,6 +30,15 @@
     location.protocol === 'chrome-extension:' && location.pathname.endsWith(`/${QUICK_SEARCH_PAGE}`);
   const HOME_WINDOW_ID = readHomeWindowId();
 
+  // quick-search.html is an extension page: the UI follows the browser UI
+  // language and has no translatable web content. Declare that language as
+  // early as possible so the browser's translate prompt (Edge/Chrome) does
+  // not mistake the standalone palette for an English page. The static HTML
+  // also opts out through translate="no" / notranslate.
+  if (IS_STANDALONE) {
+    document.documentElement.lang = chrome.i18n.getUILanguage() || 'en';
+  }
+
   function readHomeWindowId() {
     if (!IS_STANDALONE) return null;
     const value = Number(new URLSearchParams(location.search).get('windowId'));
