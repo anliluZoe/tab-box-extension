@@ -3,7 +3,7 @@
 /* ------------------------------------------------------------------ *
  * Tab Box — Quick Search
  *
- * In-page command palette opened by a browser shortcut (Alt+K by default)
+ * In-page command palette opened by a browser shortcut (Ctrl+Q by default)
  * or the Tab Box context menu. It searches the open tabs and the whole
  * bookmark tree, defaults to tabs, and lets the user flip between the
  * two sources without leaving the page.
@@ -230,7 +230,7 @@
   function getShortcutText() {
     if (!shortcutPromise) {
       shortcutPromise = request({ type: 'tabbox-quick-search-shortcut' }).then((res) =>
-        res && typeof res.shortcut === 'string' ? res.shortcut : 'Alt+K'
+        res && typeof res.shortcut === 'string' ? res.shortcut : 'Ctrl+Q'
       );
     }
     return shortcutPromise;
