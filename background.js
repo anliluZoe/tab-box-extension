@@ -197,7 +197,7 @@ async function openManager() {
 }
 
 /* ------------------------------------------------------------------ *
- * Quick Search: Alt+K opens an in-page palette on the current tab.
+ * Quick Search: Ctrl+Q opens an in-page palette on the current tab.
  * Content scripts cannot touch chrome.tabs / chrome.bookmarks, so the
  * palette asks this worker for data and for open actions.
  * ------------------------------------------------------------------ */

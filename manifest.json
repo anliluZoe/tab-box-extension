@@ -48,7 +48,8 @@
     },
     "quick-search": {
       "suggested_key": {
-        "default": "Alt+K"
+        "default": "Ctrl+Q",
+        "mac": "MacCtrl+Q"
       },
       "description": "Quick search tabs and bookmarks"
     }
